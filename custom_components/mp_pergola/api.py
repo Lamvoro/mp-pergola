@@ -5,6 +5,9 @@ The controller exposes a small local HTTP API on the home LAN:
 * ``POST /api/login``  form body ``pw=<admin password>``  -> 200 + ``Set-Cookie: sid=<32 hex>``
 * ``GET  /api/state``  -> JSON (requires the ``sid`` cookie)
 * ``GET  /cmd?u=<uid>&a=<action>[&p=<pos>]`` -> 204 (requires the ``sid`` cookie)
+  Firmware 0.5.62+ answers ``503 {"err":"not_sent","reason":"radio_433_not_detected"}``
+  when the command cannot be transmitted (the radio for that device does not answer).
+  Older firmware answers 204 even then; ``/api/state`` -> ``radios`` tells the truth on both.
 
 All authenticated requests carry the ``sid`` cookie explicitly (we do NOT rely on
 the shared aiohttp cookie jar, so sessions can never collide with other
@@ -35,6 +38,19 @@ class PergolaConnectionError(PergolaError):
 
 class PergolaAuthError(PergolaError):
     """Raised when the admin password is rejected or the session is invalid."""
+
+
+class PergolaCommandRefused(PergolaError):
+    """Raised when the controller answered but did NOT transmit the command.
+
+    ``reason`` is the controller's code, e.g. ``radio_433_not_detected``,
+    ``radio_868_not_detected`` or ``selftest_failed``.
+    """
+
+    def __init__(self, reason: str) -> None:
+        """Keep the controller's reason code."""
+        super().__init__(f"Controller did not send the command: {reason}")
+        self.reason = reason
 
 
 class PergolaClient:
@@ -157,6 +173,11 @@ class PergolaClient:
         if resp.status == 401:
             self._sid = None
             raise PergolaAuthError("Controller rejected the session cookie")
+        if resp.status == 503:
+            # Firmware 0.5.62+: the command was understood but could not be transmitted.
+            reason = await _refusal_reason(resp)
+            if reason:
+                raise PergolaCommandRefused(reason)
         if resp.status >= 400:
             raise PergolaConnectionError(f"Controller returned HTTP {resp.status} for {path}")
         return resp
@@ -194,6 +215,19 @@ def _normalise_host(host: str) -> str:
         if host.lower().startswith(prefix):
             host = host[len(prefix):]
     return host.rstrip("/")
+
+
+async def _refusal_reason(resp: aiohttp.ClientResponse) -> str | None:
+    """Return the reason code of a ``{"err":"not_sent","reason":...}`` answer, else None."""
+    try:
+        body = await resp.json(content_type=None)
+    except (aiohttp.ClientError, ValueError):
+        return None
+    if isinstance(body, dict) and body.get("err") == "not_sent":
+        reason = body.get("reason")
+        if isinstance(reason, str) and reason:
+            return reason[:64]
+    return None
 
 
 def _extract_sid(resp: aiohttp.ClientResponse) -> str | None:

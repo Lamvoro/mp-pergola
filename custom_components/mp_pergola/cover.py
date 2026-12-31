@@ -150,7 +150,7 @@ class MpPergolaCover(MpPergolaEndpointEntity, CoverEntity):
 
     async def async_pair(self) -> None:
         """Send the motor learn / pair frame (user must watch the motor)."""
-        await self.coordinator.client.async_send(self._uid, ACTION_PAIR)
+        await self._async_send(ACTION_PAIR)
 
     async def _command(
         self,
@@ -159,7 +159,7 @@ class MpPergolaCover(MpPergolaEndpointEntity, CoverEntity):
         pos: int | None = None,
         optimistic_dir: int | None = None,
     ) -> None:
-        await self.coordinator.client.async_send(self._uid, action, pos=pos)
+        await self._async_send(action, pos=pos)
         if optimistic_dir is not None:
             self._optimistic_dir = optimistic_dir
             self.async_write_ha_state()

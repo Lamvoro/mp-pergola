@@ -96,5 +96,5 @@ class MpPergolaButton(MpPergolaEndpointEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         """Send the button's action to the controller."""
-        await self.coordinator.client.async_send(self._uid, self.entity_description.action)
+        await self._async_send(self.entity_description.action)
         await self.coordinator.async_request_refresh()

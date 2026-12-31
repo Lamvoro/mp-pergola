@@ -77,8 +77,8 @@ class MpPergolaLight(MpPergolaEndpointEntity, LightEntity):
 
     async def async_pair(self) -> None:
         """Send the motor learn / pair frame."""
-        await self.coordinator.client.async_send(self._uid, ACTION_PAIR)
+        await self._async_send(ACTION_PAIR)
 
     async def _command(self, action: str) -> None:
-        await self.coordinator.client.async_send(self._uid, action)
+        await self._async_send(action)
         await self.coordinator.async_request_refresh()

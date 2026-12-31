@@ -6,6 +6,7 @@ import logging
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import PergolaClient
@@ -14,12 +15,16 @@ from .const import (
     CONF_PASSWORD,
     CONF_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    MANUFACTURER,
+    MODEL,
 )
 from .coordinator import MpPergolaConfigEntry, MpPergolaCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
     Platform.COVER,
     Platform.LIGHT,
     Platform.BUTTON,
@@ -43,6 +48,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: MpPergolaConfigEntry) ->
 
     coordinator = MpPergolaCoordinator(hass, entry, client, scan_interval)
     await coordinator.async_config_entry_first_refresh()
+
+    # Register the controller (hub) device first: every shade / roof / light is
+    # its own device linked to it by the hub's registry id.
+    hub = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, entry.unique_id or coordinator.controller_id)},
+        name=coordinator.data.dev.get("name") or "MP-Pergola",
+        manufacturer=MANUFACTURER,
+        model=MODEL,
+        configuration_url=client.base_url,
+    )
+    coordinator.hub_device_id = hub.id
 
     entry.runtime_data = coordinator
 

@@ -15,6 +15,10 @@ account required.
 - **Buttons** — *Brighten* / *Dim* (relative ramp steps) for each LED, and a
   *Pair* button per device.
 - **Diagnostics** — Wi-Fi signal & network, firmware, uptime, free memory.
+- **Radio problem sensors** — if the controller's radio for the shades (433 MHz) or
+  for the roof and light (868 MHz) does not answer, those devices show as
+  unavailable, a notice appears under **Settings → Repairs**, and an action fails
+  with a clear message instead of silently.
 
 ## Setup
 

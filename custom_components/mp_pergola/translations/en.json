@@ -52,18 +52,74 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "radio_433_problem": {
+        "name": "433 MHz radio (shades)"
+      },
+      "radio_868_problem": {
+        "name": "868 MHz radio (roof and light)"
+      }
+    },
     "sensor": {
-      "rssi": { "name": "Wi-Fi signal" },
-      "ssid": { "name": "Wi-Fi network" },
-      "ip": { "name": "IP address" },
-      "firmware": { "name": "Firmware" },
-      "uptime": { "name": "Uptime" },
-      "free_heap": { "name": "Free memory" }
+      "rssi": {
+        "name": "Wi-Fi signal"
+      },
+      "ssid": {
+        "name": "Wi-Fi network"
+      },
+      "ip": {
+        "name": "IP address"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "free_heap": {
+        "name": "Free memory"
+      }
     },
     "button": {
-      "brighten": { "name": "Brighten" },
-      "dim": { "name": "Dim" },
-      "pair": { "name": "Pair" }
+      "brighten": {
+        "name": "Brighten"
+      },
+      "dim": {
+        "name": "Dim"
+      },
+      "pair": {
+        "name": "Pair"
+      }
+    }
+  },
+  "exceptions": {
+    "radio_433_not_detected": {
+      "message": "{name}: not sent. The controller's 433 MHz radio (shades) is not answering."
+    },
+    "radio_868_not_detected": {
+      "message": "{name}: not sent. The controller's 868 MHz radio (roof and light) is not answering."
+    },
+    "selftest_failed": {
+      "message": "{name}: not sent. The controller failed its start-up self-test. Restart it; if that does not help, update its firmware."
+    },
+    "not_sent": {
+      "message": "{name}: the controller did not send the command ({reason})."
+    },
+    "auth_failed": {
+      "message": "{name}: the controller rejected the stored admin password."
+    },
+    "cannot_reach": {
+      "message": "{name}: the controller could not be reached ({error})."
+    }
+  },
+  "issues": {
+    "radio_433_not_detected": {
+      "title": "{name}: the 433 MHz radio is not answering",
+      "description": "The controller cannot transmit to the shades: its 433 MHz radio does not answer. Commands for the shades are not sent, and the shades are shown as unavailable.\n\nRestart the controller from its own web page (Reboot controller). Controller firmware 0.5.62 and newer checks its radios every 30 seconds and recovers by itself; this controller runs {fw}.\n\nThis notice disappears when the radio answers again. If it stays after a restart, contact support."
+    },
+    "radio_868_not_detected": {
+      "title": "{name}: the 868 MHz radio is not answering",
+      "description": "The controller cannot transmit to the roof and its light: its 868 MHz radio does not answer. Commands for the roof and the light are not sent, and both are shown as unavailable.\n\nRestart the controller from its own web page (Reboot controller). Controller firmware 0.5.62 and newer checks its radios every 30 seconds and recovers by itself; this controller runs {fw}.\n\nThis notice disappears when the radio answers again. If it stays after a restart, contact support."
     }
   },
   "services": {

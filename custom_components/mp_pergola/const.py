@@ -28,6 +28,19 @@ EP_TYPE_SHADE: Final = "shade"
 EP_TYPE_ROOF: Final = "roof"
 EP_TYPE_LED: Final = "led"
 
+# The controller has one radio per band: shades on 433 MHz, roof + light on 868 MHz.
+# GET /api/state -> radios.{r433,r868}.detected says whether each one answers.
+RADIO_433: Final = "r433"
+RADIO_868: Final = "r868"
+RADIO_BAND: Final = {RADIO_433: "433", RADIO_868: "868"}
+
+# Reason codes of a refused command (firmware 0.5.62+) that have their own message.
+REFUSAL_REASONS: Final = (
+    "radio_433_not_detected",
+    "radio_868_not_detected",
+    "selftest_failed",
+)
+
 # Controller actions sent to GET /cmd?u=<uid>&a=<action>
 ACTION_UP: Final = "up"
 ACTION_DOWN: Final = "down"

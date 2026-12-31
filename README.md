@@ -30,6 +30,7 @@ quick-start guide and support.
 | `type: led` | `button` ×2 | — | **Brighten** (`dimup`) / **Dim** (`dimdown`) — one ramp step each |
 | every endpoint | `button` | config | **Pair** (`pair`) — pairs the controller with the motor as an additional remote |
 | controller (hub) | `sensor` ×6 | diagnostic | Wi-Fi signal (RSSI), Wi-Fi network, IP, firmware, uptime, free memory |
+| controller (hub) | `binary_sensor` ×2 | `problem` (diagnostic) | **433 MHz radio (shades)** and **868 MHz radio (roof and light)** — on while that radio does not answer |
 
 Each endpoint is its **own HA device** (named from the controller) linked to the
 controller **hub** device via `via_device`, so every shade/roof/LED groups its
@@ -58,6 +59,22 @@ The same procedure applies to the `mp_pergola.pair` service (target a cover or
 light entity). In the Android app the roof action is **Start**. If pairing fails,
 repeat the complete preparation for that motor, then send the signal again.
 Full procedure: [quick-start guide](https://lamvoro.com/manual/Lamvoro-Quick-Start.pdf).
+
+### When a command cannot be sent
+The controller has one radio for the shades (433 MHz) and one for the roof and its
+light (868 MHz). If a radio does not answer, the controller cannot transmit to those
+devices. From version 1.1.0 the integration says so instead of failing silently:
+
+- the affected devices are shown as **unavailable** (the others keep working);
+- the radio's **problem sensor** turns on, and a notice appears under
+  **Settings → Repairs** with what to do;
+- an action sent in that moment fails with a message such as
+  *“Shade 1: not sent. The controller's 433 MHz radio (shades) is not answering.”*
+
+Controller firmware 0.5.62 and newer checks its radios every 30 seconds and recovers
+by itself; the devices become available again without any action. On older firmware,
+restart the controller from its own web page (**Reboot controller**). Everything
+clears by itself once the radio answers again.
 
 ### Positions are estimates
 `pos` is a **time-based, open-loop estimate** (the motors have no feedback). Moves
@@ -108,6 +125,14 @@ pritisnite **Poveži**. Krmilnik sam pošilja kodirni signal približno **5 seku
 nato **STOP** približno **5 sekund**. Ena seznanitev velja za oboje. V aplikaciji
 za Android postopek sprožite z gumbom **Začni**. Če ni uspelo, ponovite celoten
 postopek. Aplikacija ne more potrditi odziva motorja; preizkusite streho in luč.
+
+**Če ukaza ni mogoče poslati:** krmilnik ima en radio za senčila (433 MHz) in enega
+za streho z lučjo (868 MHz). Če se radio ne odziva, so te naprave v Home Assistant
+prikazane kot **nedosegljive**, senzor težave za ta radio se vklopi, pod
+**Nastavitve → Popravila** pa se pojavi obvestilo z navodilom. Ukaz, poslan v tem
+trenutku, se konča z napako in ne tiho. Programska oprema krmilnika 0.5.62 in novejša
+si opomore sama; pri starejši krmilnik znova zaženite na njegovi spletni strani
+(**Ponovno zaženi krmilnik**).
 
 Položaji so časovne ocene. Gumba **Posvetli / Zatemni** spreminjata svetlost
 postopoma; integracija ne prikazuje izmerjene svetlosti.

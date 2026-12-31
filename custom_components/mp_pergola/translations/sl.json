@@ -52,18 +52,74 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "radio_433_problem": {
+        "name": "Radio 433 MHz (senčila)"
+      },
+      "radio_868_problem": {
+        "name": "Radio 868 MHz (streha in luč)"
+      }
+    },
     "sensor": {
-      "rssi": { "name": "Wi-Fi signal" },
-      "ssid": { "name": "Wi-Fi omrežje" },
-      "ip": { "name": "IP-naslov" },
-      "firmware": { "name": "Vdelana programska oprema" },
-      "uptime": { "name": "Čas delovanja" },
-      "free_heap": { "name": "Prosti pomnilnik" }
+      "rssi": {
+        "name": "Wi-Fi signal"
+      },
+      "ssid": {
+        "name": "Wi-Fi omrežje"
+      },
+      "ip": {
+        "name": "IP-naslov"
+      },
+      "firmware": {
+        "name": "Vdelana programska oprema"
+      },
+      "uptime": {
+        "name": "Čas delovanja"
+      },
+      "free_heap": {
+        "name": "Prosti pomnilnik"
+      }
     },
     "button": {
-      "brighten": { "name": "Posvetli" },
-      "dim": { "name": "Zatemni" },
-      "pair": { "name": "Poveži" }
+      "brighten": {
+        "name": "Posvetli"
+      },
+      "dim": {
+        "name": "Zatemni"
+      },
+      "pair": {
+        "name": "Poveži"
+      }
+    }
+  },
+  "exceptions": {
+    "radio_433_not_detected": {
+      "message": "{name}: ni poslano. Radio 433 MHz (senčila) v krmilniku se ne odziva."
+    },
+    "radio_868_not_detected": {
+      "message": "{name}: ni poslano. Radio 868 MHz (streha in luč) v krmilniku se ne odziva."
+    },
+    "selftest_failed": {
+      "message": "{name}: ni poslano. Krmilnik ob zagonu ni opravil samopreizkusa. Znova ga zaženite; če ne pomaga, posodobite njegovo programsko opremo."
+    },
+    "not_sent": {
+      "message": "{name}: krmilnik ukaza ni poslal ({reason})."
+    },
+    "auth_failed": {
+      "message": "{name}: krmilnik je zavrnil shranjeno skrbniško geslo."
+    },
+    "cannot_reach": {
+      "message": "{name}: krmilnik ni dosegljiv ({error})."
+    }
+  },
+  "issues": {
+    "radio_433_not_detected": {
+      "title": "{name}: radio 433 MHz se ne odziva",
+      "description": "Krmilnik ne more oddajati senčilom: njegov radio 433 MHz se ne odziva. Ukazi za senčila se ne pošljejo, senčila pa so prikazana kot nedosegljiva.\n\nZnova zaženite krmilnik na njegovi spletni strani (Ponovno zaženi krmilnik). Programska oprema krmilnika 0.5.62 in novejša preveri radia vsakih 30 sekund in si opomore sama; ta krmilnik ima različico {fw}.\n\nObvestilo izgine, ko se radio spet odziva. Če ostane tudi po ponovnem zagonu, se obrnite na podporo."
+    },
+    "radio_868_not_detected": {
+      "title": "{name}: radio 868 MHz se ne odziva",
+      "description": "Krmilnik ne more oddajati strehi in njeni luči: njegov radio 868 MHz se ne odziva. Ukazi za streho in luč se ne pošljejo, obe pa sta prikazani kot nedosegljivi.\n\nZnova zaženite krmilnik na njegovi spletni strani (Ponovno zaženi krmilnik). Programska oprema krmilnika 0.5.62 in novejša preveri radia vsakih 30 sekund in si opomore sama; ta krmilnik ima različico {fw}.\n\nObvestilo izgine, ko se radio spet odziva. Če ostane tudi po ponovnem zagonu, se obrnite na podporo."
     }
   },
   "services": {
